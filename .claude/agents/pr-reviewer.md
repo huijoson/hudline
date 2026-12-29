@@ -28,9 +28,9 @@ or the diff is empty.
 
 ## 2. Spec: does it do what it set out to do?
 
-hudline keeps no issue tracker. The spec is, in order: issues referenced in the
-commits or PR body (`gh issue view`), the PR body, the commit messages, and the
-README or docs text the change itself adds. Report:
+The spec is, in order: GitHub Issues referenced in the commits or PR body
+(`gh issue view`), the PR body, the commit messages, and the README or docs text
+the change itself adds. Report:
 
 - (a) promised behaviour that is missing or partial;
 - (b) behaviour nobody asked for (scope creep);
