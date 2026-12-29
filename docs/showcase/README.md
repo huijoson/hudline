@@ -42,15 +42,14 @@ same `payload.json` and `transcript.jsonl`. It needs the `claude` CLI (2.1.294
 or newer) besides Pillow and the font:
 
 ```sh
-/tmp/hudline-showcase-venv/bin/python docs/showcase/render_mod.py --columns 95
+/tmp/hudline-showcase-venv/bin/python docs/showcase/render_mod.py
 /tmp/hudline-showcase-venv/bin/python docs/showcase/render_mod.py --king
 /tmp/hudline-showcase-venv/bin/python docs/showcase/render_mod.py --gif
 /tmp/hudline-showcase-venv/bin/python docs/showcase/render_mod.py --sheet
 ```
 
-The first draws all five kin at 95 columns, the minimum beside clean `main`
-(32 heading + 63 family columns).
-Other images keep the default 84 columns. Both stages are 16 pixels tall,
+The images use the default 84 columns, which fit every stage at full size, and
+the default branch chip rather than the pixel title. All stages are 16 pixels tall,
 packed into 8 terminal rows above the two meter rows.
 The second draws `pixel-hud-king.png`: a task of a minute ends, and the image
 catches the King Slime halfway through its reign, using the exported phase
@@ -99,4 +98,13 @@ King GIF, every frame shares one palette so the stationary text stays steady.
 /tmp/hudline-showcase-venv/bin/python docs/showcase/render_mod.py --stage quest
 /tmp/hudline-showcase-venv/bin/python docs/showcase/render_mod.py --stage quest --sheet
 /tmp/hudline-showcase-venv/bin/python docs/showcase/render_mod.py --stage quest --gif
+```
+
+`--stage masters` draws `pixel-hud-masters.png`, the party at rest with the first
+pair, Bianca and Flora. With `--gif` it draws `pixel-hud-masters.gif`, the King
+Slime show on that stage. `--sheet` works as it does for the slimes.
+
+```sh
+/tmp/hudline-showcase-venv/bin/python docs/showcase/render_mod.py --stage masters
+/tmp/hudline-showcase-venv/bin/python docs/showcase/render_mod.py --stage masters --gif
 ```

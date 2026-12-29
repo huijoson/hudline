@@ -20,7 +20,7 @@ MOD = ROOT / "plugins" / "pixel-hud"
 VARIANTS = ["king", "metal"]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--font", default="/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf")
-parser.add_argument("--stage", choices=["slimes", "quest"], default="slimes",
+parser.add_argument("--stage", choices=["slimes", "quest", "masters"], default="slimes",
                     help="choose the stage theme")
 parser.add_argument("--output", type=Path, help="write the image to this path")
 parser.add_argument("--variant", choices=VARIANTS, default="king",
@@ -232,7 +232,9 @@ export const register: Register = (on, options) => registerHud(on, options, () =
     if args.gif or args.sheet:
         frame_count = (
             "QUEST_STAGE.momentEndTick({ kind: 'battle', startTick: 0, monster: 'slime', skill: 'fireball' }, QUEST_STAGE.maxRoom, 'breathe') + WALK_CYCLE_TICKS"
-            if args.stage == "quest" else "KING_SHOW_TICKS + 6"
+            if args.stage == "quest" else
+            "theme.momentEndTick({ kind: 'king', startTick: 0, variant: 'king' }, theme.maxRoom, 'breathe') + 6"
+            if args.stage == "masters" else "KING_SHOW_TICKS + 6"
         )
     source = (SHOWCASE_TEST
               .replace("THEME_OPTION", json.dumps(args.stage))
@@ -260,6 +262,8 @@ export const register: Register = (on, options) => registerHud(on, options, () =
 
 
 INK = "#dedee5"
+# What each stage theme's animated images are named after.
+SHOW = {"slimes": "king", "quest": "quest", "masters": "masters"}[args.stage]
 DEFAULT = 0x01000000
 
 
@@ -407,7 +411,7 @@ if args.sheet:
             label = f"{skill} t{start}" if start == last else f"{skill} t{start}–t{last}"
         draw.text((x, y), label, font=small, fill=INK)
         sheet.paste(frame.crop(crop), (x, y + label_height))
-    output = args.output or Path(tempfile.gettempdir()) / f"pixel-hud-{'quest' if args.stage == 'quest' else 'king'}-sheet.png"
+    output = args.output or Path(tempfile.gettempdir()) / f"pixel-hud-{SHOW}-sheet.png"
     sheet.save(output)
     print(f"Wrote {output} ({sheet.width} x {sheet.height}, {len(runs)} cells)")
     raise SystemExit
@@ -416,7 +420,7 @@ if args.gif:
     frames, palette = king_frames(trees)
     # The slimes at rest a moment, then the show at the slimes' own pace.
     durations = [1200] + [frame_ms] * (len(frames) - 2) + [1200]
-    output = args.output or HERE / f"pixel-hud-{'quest' if args.stage == 'quest' else 'king'}.gif"
+    output = args.output or HERE / f"pixel-hud-{SHOW}.gif"
     # Disable per-frame palette optimization and supply the shared palette so
     # Pillow keeps one global colour table instead of remapping each frame.
     frames[0].save(output, save_all=True, append_images=frames[1:], duration=durations,

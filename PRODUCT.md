@@ -19,8 +19,8 @@ visible at a glance while they work, without opening anything.
 
 hudline writes a single status line from the host's payload: context, 5-hour
 and weekly quota, cost, and cumulative token flow. pixel-hud is the same line
-as a Claude Code mod, drawn above the prompt with the git branch in 8-bit pixel
-letters and a slime family beside it. The slimes are companions: they give the
+as a Claude Code mod, drawn above the prompt with the git branch in a chip and
+a pixel-art stage on top: slimes, a questing hero, or monster masters. They give the
 HUD character and mark moments (such as a long task finishing with the King
 Slime), and must never get in the way of reading the numbers.
 
@@ -39,14 +39,15 @@ game-flavoured (Dragon Quest slime) presence that a plain status line cannot.
   `$.ui` Raster (half-block cells, two pixels per cell) and repaints with
   `$.ui.blit` on a `$.clock` timer.
 - Where no Raster exists, the slimes fall back to one still frame as text.
-- The slime stage is 3 text rows tall; slimes leave one by one to make room
-  for the branch name on narrow terminals.
+- Every stage is 8 text rows tall; slimes leave one by one
+  on narrow terminals.
 - Domain terms live in `CONTEXT.md`; decisions in `docs/adr/`.
 
 ## Brand Commitments
 
 - Default neon theme (ADR 0006). Pixel-art slimes in the Dragon Quest family
-  palette: slime, she-slime, metal slime, bubble slime, and the King Slime.
+  palette: slime, she-slime, metal slime, bubble slime, and the King Slime. The masters stage
+  adds original pixel art of Bianca, Flora, Debora, Watabou and the onigiri slimes.
 
 ## Evidence on Hand
 
