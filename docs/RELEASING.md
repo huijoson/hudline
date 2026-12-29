@@ -34,7 +34,8 @@ own.
      linked at the tag (`raw.githubusercontent.com/huijoson/hudline/vX.Y.Z/...`,
      so the image stays true to that release), then one bold-led bullet per
      user-visible change, then the update line:
-     `claude plugin update pixel-hud@hudline`, then `/reload-plugins`.
+     `claude plugin marketplace update hudline`, then
+     `claude plugin update pixel-hud@hudline`, then restart Claude Code.
    - A line on the status line itself: its changes, or
      "The hudline status line (npm X.Y.Z) has no code changes."
    - Optional `## Docs` bullets for README or showcase changes (v0.8.4).

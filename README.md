@@ -174,9 +174,16 @@ colours follow the same ramps. What the mod does not have:
   `agent_running` line.
 
 Run the mod *or* the status line: with both,
-everything but the branch is shown twice. Update with
-`claude plugin update pixel-hud@hudline`, then `/reload-plugins`. Uninstall with
-`/plugin uninstall pixel-hud`. Its source is [`plugins/pixel-hud/`](plugins/pixel-hud);
+everything but the branch is shown twice. To update, run these, then restart
+Claude Code:
+
+```sh
+claude plugin marketplace update hudline
+claude plugin update pixel-hud@hudline
+```
+
+Uninstall with `/plugin uninstall pixel-hud`. Its source is
+[`plugins/pixel-hud/`](plugins/pixel-hud);
 [ADR-0011](docs/adr/0011-claude-code-also-ships-as-a-mod.md) records why it exists.
 
 ## Reading the default line
@@ -448,7 +455,7 @@ theme still paints it — it just stops choosing which fields appear.
 | CLI | Settings file | Key |
 |---|---|---|
 | **Claude Code** | `~/.claude/settings.json` | `statusLine` |
-| **GitHub Copilot CLI** | `~/.copilot/config.json` *(or `settings.json`, whichever exists)* | `statusLine` |
+| **GitHub Copilot CLI** | `~/.copilot/settings.json` | `statusLine` |
 | **Antigravity CLI** | `~/.gemini/antigravity-cli/settings.json` | `statusLine` |
 | **Qwen Code** | `~/.qwen/settings.json` | `ui.statusLine` |
 
@@ -457,22 +464,22 @@ theme still paints it — it just stops choosing which fields appear.
 
 Two per-CLI notes it will also tell you at install time:
 
-- **Copilot CLI** keeps the status line behind a feature flag. Turn it on with
-  `copilot --experimental`, or add `{"feature_flags":{"enabled":["STATUS_LINE"]}}`
-  to the same file.
+- **Copilot CLI** may keep the status line behind a feature flag in older
+  versions. If the line does not appear, run `copilot --experimental`, or add
+  `{"feature_flags":{"enabled":["STATUS_LINE"]}}` to the same file.
 - **Antigravity** ignores the key unless it is spelled `statusLine` in camelCase.
 
-### Not supported, and why
+### Not supported yet
 
-| CLI | |
+| CLI | What is missing |
 |---|---|
-| **OpenAI Codex CLI** | **Cannot be supported.** `[tui].status_line` takes only a fixed list of built-in item ids and cannot run an external command ([openai/codex#17827](https://github.com/openai/codex/issues/17827)). |
-| **opencode** | No custom status line at all ([anomalyco/opencode#30295](https://github.com/anomalyco/opencode/issues/30295)). |
+| **OpenAI Codex CLI** | Custom status lines come from an MCP provider, not a command ([openai/codex#17827](https://github.com/openai/codex/issues/17827)). hudline has no provider yet. |
+| **opencode** | It has no status line command. A TUI plugin can add to the prompt footer; hudline has no such plugin yet. |
 | **Cursor CLI** | Has the mechanism; its payload has not been sampled yet. A custom line also replaces Cursor's own footer rows. |
-| **Factory Droid** | Has the mechanism; its stdin payload is undocumented. |
+| **Factory Droid** | Has the mechanism and [documents its payload](https://docs.factory.com/droid-cli/settings.md); hudline has no adapter for it yet. |
 
-The last two are a sampling job, not a design one — they appear in `init` marked
-as not yet supported so the gap is visible rather than silent.
+All four appear in `init` marked as not yet supported, so the gap is visible
+rather than silent.
 
 ## Editing an existing line
 

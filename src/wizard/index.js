@@ -232,7 +232,7 @@ async function pickHost(argv, mode) {
     label: host.name,
     detail: host.supported
       ? undefined
-      : `${host.reason === "blocked" ? "cannot be supported" : "not yet supported"} — ${host.note}`,
+      : `not yet supported — ${host.note}`,
     disabled: !host.supported,
     host,
   }));

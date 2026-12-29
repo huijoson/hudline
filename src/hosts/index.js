@@ -5,24 +5,19 @@ const copilotCli = require("./copilot-cli.js");
 const antigravity = require("./antigravity.js");
 const qwenCode = require("./qwen-code.js");
 
-// Hosts whose statusline mechanism is confirmed but whose Payload shape has
-// not been sampled yet. They are listed rather than hidden so the Wizard can
-// tell the truth about coverage instead of silently offering five broken
-// installs — and so someone who wants one knows it is a sampling job, not a
-// design job.
-// Two different kinds of "no", and saying so matters: `pending` is work this
-// package has not done yet, `blocked` is something the CLI does not allow and
-// no amount of work here will change. Labelling the second as "not yet" would
-// leave someone waiting for a release that cannot come.
+// Hosts that can show a custom status line but have no Adapter here yet. They
+// are listed rather than hidden so the Wizard can tell the truth about coverage
+// instead of silently offering broken installs. Each note says what is missing:
+// some need only an Adapter, others an integration that is not a command.
 const PENDING = [
-  { id: "cursor-cli", name: "Cursor CLI", supported: false, reason: "pending",
+  { id: "cursor-cli", name: "Cursor CLI", supported: false,
     note: "payload not sampled yet; a custom line also replaces Cursor's own footer rows" },
-  { id: "droid", name: "Factory Droid", supported: false, reason: "pending",
-    note: "stdin payload shape is undocumented" },
-  { id: "codex", name: "OpenAI Codex CLI", supported: false, reason: "blocked",
-    note: "Codex runs no command for its status line, only its own built-in items (openai/codex#17827)" },
-  { id: "opencode", name: "opencode", supported: false, reason: "blocked",
-    note: "opencode has no custom status line (anomalyco/opencode#30295)" },
+  { id: "droid", name: "Factory Droid", supported: false,
+    note: "payload is documented; no adapter written yet" },
+  { id: "codex", name: "OpenAI Codex CLI", supported: false,
+    note: "needs an MCP status line provider; Codex does not run a command" },
+  { id: "opencode", name: "opencode", supported: false,
+    note: "needs a TUI plugin; opencode does not run a command" },
 ];
 
 const HOSTS = [claudeCode, copilotCli, antigravity, qwenCode, ...PENDING];

@@ -6,24 +6,24 @@ const { share } = require("../fields.js");
 //
 // Two things are unusual here. Its Payload carries conversation totals
 // directly, so the token Fields come from the Payload rather than a transcript
-// file — the Adapter supplies them and no file is ever read. And the status
-// line is behind a feature flag, which no amount of writing to settings will
-// turn on for the user, so it is called out after install instead.
+// file — the Adapter supplies them and no file is ever read. And older builds
+// kept the status line behind a feature flag, which no amount of writing to
+// settings will turn on for the user, so it is called out after install.
 //
-// The settings file has been documented under two names; both are accepted and
-// whichever already exists wins.
+// Only `settings.json` is written. `config.json` used to hold user settings
+// too, but Copilot now keeps its own state there and ignores settings in it.
 module.exports = {
   id: "copilot-cli",
   name: "GitHub Copilot CLI",
   supported: true,
   settingsPath: {
-    posix: ["~/.copilot/config.json", "~/.copilot/settings.json"],
-    win32: ["%USERPROFILE%\\.copilot\\config.json", "%USERPROFILE%\\.copilot\\settings.json"],
+    posix: "~/.copilot/settings.json",
+    win32: "%USERPROFILE%\\.copilot\\settings.json",
   },
   settingsKey: ["statusLine"],
   settingsValue: (command) => ({ type: "command", command }),
   afterInstall:
-    'Copilot CLI keeps the status line behind a feature flag. Enable it with ' +
+    'If the line does not appear, an older Copilot CLI may need its feature flag. Enable it with ' +
     '`copilot --experimental`, or add {"feature_flags":{"enabled":["STATUS_LINE"]}} to the same file.',
 
   extract: {

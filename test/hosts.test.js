@@ -2,6 +2,8 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const os = require("node:os");
+const path = require("node:path");
 
 const { HOSTS, getHost, supportedHosts } = require("../src/hosts/index.js");
 const { createResolver, createSampleResolver } = require("../src/resolver.js");
@@ -23,11 +25,10 @@ test("every supported Host can name a settings file and a value shape", () => {
   }
 });
 
-test("Codex is listed but never selectable — it cannot run a command at all", () => {
+test("Codex is listed but never selectable — it takes an MCP provider, not a command", () => {
   const codex = getHost("codex");
   assert.equal(codex.supported, false);
-  assert.equal(codex.reason, "blocked");
-  assert.match(codex.note, /runs no command/);
+  assert.match(codex.note, /MCP/);
   assert.equal(supportedHosts().some((host) => host.id === "codex"), false);
   assert.equal(HOSTS.some((host) => host.id === "codex"), true);
 });
@@ -87,11 +88,8 @@ test("reset times are accepted as epoch seconds or as an ISO timestamp", () => {
   assert.match(iso.get("quota_reset"), /^\d{2}:\d{2}$/);
 });
 
-test("Copilot's settings file is looked for under both documented names", () => {
-  const paths = install.settingsPathsFor(copilot);
-  assert.equal(paths.length, 2);
-  assert.match(paths[0], /\.copilot[/\\]config\.json$/);
-  assert.match(paths[1], /\.copilot[/\\]settings\.json$/);
+test("Copilot is installed into settings.json, never the config.json it ignores", () => {
+  assert.equal(install.settingsPathFor(copilot), path.join(os.homedir(), ".copilot", "settings.json"));
 });
 
 test("money is Missing when the Host could not price the model it served", () => {
@@ -153,12 +151,8 @@ test("the same Format carries across every supported Host without printing holes
   }
 });
 
-test("a CLI that will never work is labelled differently from one not done yet", () => {
-  const reasons = Object.fromEntries(
-    HOSTS.filter((host) => !host.supported).map((host) => [host.id, host.reason])
-  );
-  assert.equal(reasons.codex, "blocked");
-  assert.equal(reasons.opencode, "blocked");
-  assert.equal(reasons["cursor-cli"], "pending");
-  assert.equal(reasons.droid, "pending");
+test("every unsupported CLI says what is missing", () => {
+  const unsupported = HOSTS.filter((host) => !host.supported);
+  assert.deepEqual(unsupported.map((host) => host.id), ["cursor-cli", "droid", "codex", "opencode"]);
+  for (const host of unsupported) assert.ok(host.note, host.id);
 });

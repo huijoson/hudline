@@ -50,7 +50,7 @@ editor.
 
 What `init` does, in order:
 
-1. asks which CLI, showing which ones it cannot support and why
+1. asks which CLI, showing which ones it does not support yet and why
 2. asks which theme to use in the full-screen flow
 3. shows the starting lines, each rendered with sample data
 4. opens the editor on the one you pick
@@ -101,8 +101,8 @@ both. What the mod cannot do is listed in the
 
 | | |
 |---|---|
-| WSL / Linux / macOS | `~/.copilot/config.json` — or `~/.copilot/settings.json`, whichever you already have |
-| Windows | `%USERPROFILE%\.copilot\config.json`, or `settings.json` in the same folder if it already exists |
+| WSL / Linux / macOS | `~/.copilot/settings.json` |
+| Windows | `%USERPROFILE%\.copilot\settings.json` |
 
 ```json
 {
@@ -113,7 +113,11 @@ both. What the mod cannot do is listed in the
 }
 ```
 
-**The status line is behind a feature flag.** Turn it on with one of:
+Copilot ignores user settings left in `config.json`. If an earlier hudline wrote
+`statusLine` there, run `init` again.
+
+**Older versions may keep the status line behind a feature flag.** If the line
+does not appear, turn it on with one of:
 
 ```sh
 copilot --experimental
@@ -162,17 +166,21 @@ Note the extra nesting under `ui`:
 }
 ```
 
-### CLIs that are not supported
+### CLIs that are not supported yet
 
-**Codex CLI and opencode cannot run hudline as a status line.** Codex uses a
-fixed list of built-in items; opencode has no custom status line.
-This is not something a future release here can fix
-([openai/codex#17827](https://github.com/openai/codex/issues/17827),
-[anomalyco/opencode#30295](https://github.com/anomalyco/opencode/issues/30295)).
+**Codex CLI and opencode** can show custom content, but not by running a command
+as hudline needs. Codex takes an MCP status line provider
+([openai/codex#17827](https://github.com/openai/codex/issues/17827)); opencode
+takes a TUI plugin. hudline has neither yet.
 
-**Cursor CLI and Factory Droid** have the mechanism, but their payloads have not
-been sampled yet, so hudline cannot read their data correctly. They appear in
-`init` marked as not yet supported.
+**Factory Droid** runs a command and
+[documents its payload](https://docs.factory.com/droid-cli/settings.md), but
+hudline has no adapter for it yet.
+
+**Cursor CLI** has the mechanism, but its payload has not been sampled yet, so
+hudline cannot read its data correctly.
+
+All four appear in `init` marked as not yet supported.
 
 Restart your CLI after editing its settings.
 

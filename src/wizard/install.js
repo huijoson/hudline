@@ -18,18 +18,8 @@ function expandPath(template) {
   return template.replace(/^~/, os.homedir()).replace(/^%USERPROFILE%/i, os.homedir());
 }
 
-// A Host may name more than one candidate file — Copilot CLI's has been
-// documented under two names. Whichever already exists wins, so an existing
-// configuration is extended rather than shadowed by a second file the CLI may
-// not even read; with none present, the first candidate is created.
-function settingsPathsFor(host) {
-  const value = process.platform === "win32" ? host.settingsPath.win32 : host.settingsPath.posix;
-  return (Array.isArray(value) ? value : [value]).map(expandPath);
-}
-
 function settingsPathFor(host) {
-  const candidates = settingsPathsFor(host);
-  return candidates.find((file) => fs.existsSync(file)) ?? candidates[0];
+  return expandPath(process.platform === "win32" ? host.settingsPath.win32 : host.settingsPath.posix);
 }
 
 // `//` or `/*` outside a JSON string. Several Hosts accept JSONC, and
@@ -159,6 +149,6 @@ function commandFor(host, format, packageName = "hudline", launcher = launcherFo
 }
 
 module.exports = {
-  settingsPathFor, settingsPathsFor, expandPath, readSettings, renderSettings, diff, backup, write,
+  settingsPathFor, expandPath, readSettings, renderSettings, diff, backup, write,
   commandFor, launcherFor, hasComments, detectIndent, getIn, setIn,
 };
