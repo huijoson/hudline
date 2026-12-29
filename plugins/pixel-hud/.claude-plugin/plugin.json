@@ -1,7 +1,7 @@
 {
   "name": "pixel-hud",
-  "version": "0.11.0",
-  "description": "hudline as a Claude Code mod: the git branch in 8-bit pixel glyphs, with a slime family that merges into a King after long tasks or a questing hero who battles after completed replies, above hudline's neon line (model, effort, context, 5h/7d quota left, cost, token flow)",
+  "version": "0.12.0",
+  "description": "hudline as a Claude Code mod: a pixel-art stage with a slime family that merges into a King after long tasks a questing hero who battles after completed replies, or two monster masters marching with their slimes, above the git branch and hudline's neon line (model, effort, context, 5h/7d quota left, cost, token flow)",
   "author": {
     "name": "yuhan"
   },
@@ -11,20 +11,26 @@
     "stage": {
       "type": "string",
       "title": "Stage theme",
-      "options": ["slimes", "quest"],
+      "options": ["slimes", "quest", "masters"],
       "default": "slimes",
-      "description": "What walks beside the branch: the slime family, or a hero who fights a monster each time a task finishes."
+      "description": "What walks above the meters: the slime family, a hero who fights a monster each time a task finishes, or two monster masters marching behind three slimes that hop in profile."
+    },
+    "branchTitle": {
+      "type": "boolean",
+      "title": "Pixel branch title",
+      "description": "Draw the branch name in big pixel letters beside the stage. Off: a small chip beside the token counts, and the stage gets the whole width.",
+      "default": false
     },
     "slimesIdle": {
       "type": "boolean",
       "title": "Slimes breathe",
-      "description": "Let the slimes squish and blink at rest. Off: they sit perfectly still until a moment moves them.",
+      "description": "Let the slimes squish and blink at rest, and the hero and the masters walk. Off: they stand perfectly still until a moment moves them.",
       "default": true
     },
     "slimesHop": {
       "type": "boolean",
       "title": "Slimes hop",
-      "description": "Make the slime family beside the branch hop instead of breathing. Off: they follow Slimes breathe.",
+      "description": "Make the slime family hop instead of breathing. Off: they follow Slimes breathe.",
       "default": false
     }
   }

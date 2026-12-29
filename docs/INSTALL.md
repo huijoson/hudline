@@ -86,7 +86,7 @@ settings file.
 #### Or as a mod
 
 Claude Code 2.1.294 and newer can run hudline as a mod instead: no Node.js, no
-settings file, drawn above the prompt with the git branch in pixel letters.
+settings file, drawn above the prompt with a pixel-art stage on top.
 From a terminal session:
 
 ```

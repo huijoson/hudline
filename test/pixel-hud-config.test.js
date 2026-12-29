@@ -9,8 +9,8 @@ test("pixel-hud offers the stage theme picker with slimes as the default", () =>
   assert.deepEqual(plugin.userConfig.stage, {
     type: "string",
     title: "Stage theme",
-    options: ["slimes", "quest"],
+    options: ["slimes", "quest", "masters"],
     default: "slimes",
-    description: "What walks beside the branch: the slime family, or a hero who fights a monster each time a task finishes.",
+    description: "What walks above the meters: the slime family, a hero who fights a monster each time a task finishes, or two monster masters marching behind three slimes that hop in profile.",
   });
 });

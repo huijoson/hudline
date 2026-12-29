@@ -149,6 +149,7 @@ function questPixels(room: number, tick = 0, rest: Rest = 'still', moment: Momen
 
 export const QUEST_STAGE: Stage = {
   rows: QUEST_ROWS,
+  forSession: () => QUEST_STAGE,
   taskMoment: (startTick, random) => {
     const monsters = Object.keys(MONSTERS) as Monster[]
     const skills = Object.keys(SKILLS) as Skill[]

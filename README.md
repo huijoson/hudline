@@ -11,11 +11,11 @@ wrapped at 84 columns. Reset times in this image use UTC.*
 Fields without data disappear automatically. [Reproduce this image](docs/showcase/README.md).
 
 In Claude Code, the same line can also be drawn **above** the prompt as a mod,
-with the git branch in 8-bit pixel letters and a family of slimes beside it.
-**When a long task finishes, the slimes merge into a King Slime**, then burst
-apart again. See [Claude Code: as a mod](#claude-code-as-a-mod).
+under a pixel-art stage: a slime family, a questing hero, or two monster masters
+marching with their slimes. **When a long task finishes, the slimes merge into a
+King Slime.** See [Claude Code: as a mod](#claude-code-as-a-mod).
 
-![pixel-hud after a long task: the slimes leap together, merge into a crowned King Slime beside the branch, then burst apart and arc home.](https://raw.githubusercontent.com/huijoson/hudline/main/docs/showcase/pixel-hud-king.gif)
+![pixel-hud's masters stage after a long task: three slimes hopping in profile leap together, a sparkle opens over them, and a crowned King Slime drops in while two monster masters cheer.](https://raw.githubusercontent.com/huijoson/hudline/main/docs/showcase/pixel-hud-masters.gif)
 
 | What to watch | How to read it |
 |---|---|
@@ -64,57 +64,8 @@ totals, its transcript. No network calls, hooks or persistent state files.
 ## Claude Code: as a mod
 
 Claude Code can also run hudline as a **mod**: a plugin that draws the line
-**above** the prompt, in the same neon look, and adds the git branch in 8-bit
-pixel letters on top. It needs no Node.js and no `statusLine` setting.
-
-![pixel-hud: the branch main in 8-bit pixel letters, five pixel-art slimes beside it, above hudline's neon line.](https://raw.githubusercontent.com/huijoson/hudline/main/docs/showcase/pixel-hud.png)
-
-Beside the branch sits a slime family: a slime, a she-slime, a metal slime, a
-bubble slime and a liquid metal slime, each modelled on its Dragon Quest namesake.
-All five are 11 pixels wide, with 2-pixel gaps, white cross eyes with black
-centres and two-row U smiles. The onion kin have a three-pixel stem, sloped
-shoulders and a rounded bottom, with body colours taken from the SFC reference.
-The blue slime, merged poses and both Kings share an orange-red mouth (`0xe85820`).
-A clean `main` branch needs 95 columns to show all five; at 84 columns four fit. At
-session start they drop in one by one, then settle into their resting motion.
-When a main-agent task of 20 seconds or more ends with a reply, they leap toward
-each other in two hops and collide in mid-air. They splat together, then a crowned
-**King Slime** or plated **Metal King Slime**, picked
-at random, drops in with a squash and rebound. It reigns for a few seconds,
-flickers in defeat, then bursts into the family, each arcing home in one leap
-and settling at rest. Type `/slime-king` to see the show any time.
-
-A failed tool makes one slime flicker three times, rotating through the family.
-Interrupting a tool does not count, and failures within two seconds of a flicker
-do not start another. The King, a level-up and the encounter take priority.
-
-When the conversation compacts, by hand or automatically, the family levels up:
-they hop once all together and flash gold at the top of the hop. A level-up
-replaces the encounter or a flicker, and gives way to the King.
-
-They breathe and blink at rest. To make them hop instead, each in its own time,
-turn on **Slimes hop** for pixel-hud in `/config` (the `slimesHop` option, off
-by default). With hopping off, turn off **Slimes breathe** (`slimesIdle`, on by
-default) to keep them perfectly still.
-
-![pixel-hud after a long task: the slimes leap together, merge into a crowned King Slime beside the branch, then burst apart and arc home.](https://raw.githubusercontent.com/huijoson/hudline/main/docs/showcase/pixel-hud-king.gif)
-
-*Rendered from the mod's own drawing, one frame a tick, with the same sample
-values as the image above; [reproduce them](docs/showcase/README.md#the-mod-image).*
-
-![pixel-hud's quest stage: a blue-armoured hero walks beside the branch, a monster scrolls in, the hero strikes it with a skill, and it bursts.](https://raw.githubusercontent.com/huijoson/hudline/main/docs/showcase/pixel-hud-quest.gif)
-
-Pick **quest** under **Stage theme** (`stage`, **slimes** by default) in `/config`
-for a walking hero. After a completed main-agent reply, one of 16 monsters
-scrolls in, from slimes, Dracky and ghosts to a Treeface, a Gigantes and a
-Gargoyle. The hero uses slash, fireball or thunder, picked
-separately at random. Battles need room beside the branch and give way to the compaction
-level-up. Replies during a battle or level-up do not start another battle.
-Type `/quest-battle [monster] [skill]` to summon a battle now; omit either pick for
-a random one, or give both in either order (for example, `/quest-battle dracky thunder`).
-The hero walks in at session start, flickers when a tool fails and hops with a
-gold flash on compaction. Turning off **Slimes breathe** stops the resting walk
-and scrolling ground. **Slimes hop** only affects the slime family.
+**above** the prompt, in the same neon look, with a pixel-art stage on top and the
+git branch in a small chip. It needs no Node.js and no `statusLine` setting.
 
 Install it from a terminal session of Claude Code 2.1.294 or newer:
 
@@ -124,6 +75,88 @@ Install it from a terminal session of Claude Code 2.1.294 or newer:
 
 Answer `y` to add the marketplace and pick the **user** scope. It is active at
 once, and a desktop app Code tab on the same machine loads it too.
+
+### Pick a stage
+
+Choose **Stage theme** (`stage`) for pixel-hud in `/config`:
+
+| Stage | Who is on it | Full size | Try it now |
+|---|---|---|---|
+| **slimes** (default) | five Dragon Quest slimes | 63 columns | `/slime-king` |
+| **masters** | two monster masters and three slimes in profile | 66 columns | `/slime-king` |
+| **quest** | a horned hero and 16 monsters | 46 columns | `/quest-battle` |
+
+Each stage answers the same events in its own way:
+
+| When | slimes | masters | quest |
+|---|---|---|---|
+| A session starts | the slimes drop in | the masters walk on, the slimes drop in | the hero walks in |
+| A main-agent reply completes | – | – | a battle with a random monster |
+| That task took 20 seconds or more | a King Slime | a King Slime, with the masters cheering | – |
+| The conversation compacts | a level-up hop in gold | a master's aura | a level-up hop in gold |
+| The context climbs past 82% | – | the onigiri slimes flee | – |
+| A tool fails | one slime flickers | one slime flickers | the hero flickers |
+
+One show plays at a time, and a more important one takes over. A tool you
+interrupt does not count as a failure, and flickers are at least two seconds apart.
+
+#### slimes
+
+![pixel-hud: five pixel-art slimes above hudline's neon line, with the branch main in a blue chip beside the token counts.](https://raw.githubusercontent.com/huijoson/hudline/main/docs/showcase/pixel-hud.png)
+
+A slime, a she-slime, a metal slime, a bubble slime and a liquid metal slime
+breathe and blink. After a long task they leap together and collide, and a **King
+Slime** or a **Metal King Slime**, picked at random, drops in, reigns for a few
+seconds and bursts back into the family. Turn on **Slimes hop** (`slimesHop`) to
+make them hop at rest.
+
+![pixel-hud after a long task: the slimes leap together, merge into a crowned King Slime, then burst apart and arc home.](https://raw.githubusercontent.com/huijoson/hudline/main/docs/showcase/pixel-hud-king.gif)
+
+#### masters
+
+![pixel-hud's masters stage at rest: Flora and Bianca walk behind a slime, a she-slime and a metal slime hopping in profile.](https://raw.githubusercontent.com/huijoson/hudline/main/docs/showcase/pixel-hud-masters.png)
+
+A party after *Dragon Quest Monsters 4*. The slimes are drawn from the side and
+leap forward one after another. Each session picks its masters at random: Bianca
+and Flora, or Debora and Watabou.
+
+- **King Slime:** a breeding sparkle opens over the merged slimes before the King
+  drops in.
+- **Aura:** a master glows, then lifts each slime in turn. Bianca's is orange, for
+  `/compact`. Flora's is blue, for an automatic compaction. Debora's is pink, for both.
+- **Onigiri slimes:** when the context meter turns red, the slimes turn into three
+  rice balls and flee, leaving a shrimp tail behind. A session resumed above 82%
+  does not set it off.
+
+#### quest
+
+![pixel-hud's quest stage: a blue-armoured hero walks, a monster scrolls in, the hero strikes it with a skill, and it bursts.](https://raw.githubusercontent.com/huijoson/hudline/main/docs/showcase/pixel-hud-quest.gif)
+
+After each reply, one of 16 monsters scrolls in and the hero beats it with slash,
+fireball or thunder. `/quest-battle [monster] [skill]` summons a battle. Leave out
+either pick for a random one, or give both in either order, as in
+`/quest-battle dracky thunder`.
+
+### Options and size
+
+- **Slimes breathe** (`slimesIdle`, on by default) is the resting motion on every
+  stage. Off, everyone stands still between shows.
+- **Pixel branch title** (`branchTitle`, off by default) draws the branch in big
+  pixel letters beside the stage instead of the chip. It takes 6 columns a letter,
+  and the stage gives up that room.
+- **Narrow bands** lose the slimes one by one, then a master. A King needs two
+  slimes, the onigiri slimes need all three, and the hero needs all 46 columns.
+- **Height:** the stage is 8 rows, so the mod needs a band of 10. In a shorter one
+  only the chip and the meters are left.
+- **Colour:** a terminal shows the stage in full colour. The desktop app's Code tab
+  shows it at rest, one colour a figure.
+- **Outside a git repository** the chip and the stage are hidden. A dirty worktree
+  adds a red `!` to the chip.
+
+*The images are the mod's own drawing with sample values;
+[reproduce them](docs/showcase/README.md#the-mod-image).*
+
+### Next to the status line
 
 Every field means what it means on the status line: `5H` and `7D` are quota
 **remaining**, `SENT`/`CR`/`OUT`/`TH` are read from the same transcript, and the
@@ -140,15 +173,9 @@ colours follow the same ramps. What the mod does not have:
 - **Effort** appears after the first reply, and the narration has no
   `agent_running` line.
 
-The slimes give up their room one by one before the branch name is shortened,
-and need at least two of them for the King Slime. The quest stage needs 46
-columns beside the branch and is hidden when they do not fit. Both stages are 16
-pixels tall, packed into 8 terminal rows, so the mod needs a band of 10 rows
-including the meters. They are drawn in full colour in a terminal; the desktop
-app's Code tab draws them resting, one colour each. The branch shrinks to a
-`▶ BRANCH` chip when the band is narrow or short, and is hidden outside a git
-repository. A dirty worktree adds a red pixel `*`, or a red `!` beside the chip. Run the mod *or* the status line: with both,
-everything but the branch is shown twice. Uninstall with
+Run the mod *or* the status line: with both,
+everything but the branch is shown twice. Update with
+`claude plugin update pixel-hud@hudline`, then `/reload-plugins`. Uninstall with
 `/plugin uninstall pixel-hud`. Its source is [`plugins/pixel-hud/`](plugins/pixel-hud);
 [ADR-0011](docs/adr/0011-claude-code-also-ships-as-a-mod.md) records why it exists.
 

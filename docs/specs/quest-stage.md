@@ -2,7 +2,8 @@
 
 Status: ready for agent · 2026-10-23 · shaped with `/grilling`
 
-Sizes follow ADR 0015: both stages are 16 pixels tall (8 text rows).
+Sizes follow ADR 0015: every stage is 16 pixels tall (8 text rows). By default the
+branch is a chip below the stage, not a title beside it (ADR 0017).
 
 ## Problem Statement
 

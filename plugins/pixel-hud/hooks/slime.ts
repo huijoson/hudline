@@ -499,7 +499,7 @@ export const POOF = [
   '....W....W.W........',
 ]
 // Twinkles about the king, two sets in turn: [x from the king's left, row].
-const TWINKLES = [
+export const TWINKLES = [
   [[-3, 0], [KING_WIDTH + 2, SLIME_PIXELS / 2], [-2, SLIME_PIXELS - 2]],
   [[-2, SLIME_PIXELS / 2], [KING_WIDTH + 1, 0], [KING_WIDTH + 2, SLIME_PIXELS - 2]],
 ]
@@ -823,6 +823,7 @@ export function slimeText(count: number): { text: string; color: string }[][] {
 
 export const SLIME_STAGE: Stage = {
   rows: SLIME_ROWS,
+  forSession: () => SLIME_STAGE,
   taskMoment: () => null,
   maxRoom: FAMILY.length,
   rest: (idle, hop) => hop ? 'hop' : idle ? 'breathe' : 'still',
