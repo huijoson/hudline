@@ -1,7 +1,9 @@
+import { MASTERS_STAGE } from './masters'
 import { QUEST_STAGE } from './quest'
 import { SLIME_STAGE } from './slime'
 import type { Stage } from './stage'
 
 export function selectStage(option: unknown): Stage {
-  return option === 'quest' ? QUEST_STAGE : SLIME_STAGE
+  if (option === 'quest') return QUEST_STAGE
+  return option === 'masters' ? MASTERS_STAGE : SLIME_STAGE
 }

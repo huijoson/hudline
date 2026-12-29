@@ -153,6 +153,14 @@ function fitBranch(theme: Stage, name: string, isDirty: boolean, columns: number
   return { name: name.length <= room ? name : `${name.slice(0, room - 2)}..`, slimes: 0 }
 }
 
+// Without the pixel title the stage has the band's whole width to itself.
+function fitStage(theme: Stage, columns: number): number {
+  for (let room = theme.maxRoom; room > 0; room -= 1) {
+    if (theme.columns(room) <= columns) return room
+  }
+  return 0
+}
+
 function paddedRow(rows: readonly string[], row: number, width: number): string {
   return rows[row] ?? ' '.repeat(width)
 }
@@ -184,9 +192,10 @@ type BattleResult =
   | { kind: 'fighting' }
   | { kind: 'busy' }
 
-// The battle and King pickers are injectable.
+// The battle, King and cast pickers are injectable.
 export const register = (on: Parameters<Register>[0], options: Parameters<Register>[1], random: () => number = Math.random) => {
-  const theme = selectStage(options.stage)
+  let theme = selectStage(options.stage)
+  const hasTitle = options.branchTitle === true
   const rest = theme.rest(options.slimesIdle !== false, options.slimesHop === true)
   let poll: Timer | undefined
   let hop: Timer | undefined
@@ -199,6 +208,9 @@ export const register = (on: Parameters<Register>[0], options: Parameters<Regist
   let encounterPending = false
   // Only admitted damage spends the cooldown.
   let lastDamageTick = -Infinity
+  // The last context reading, to catch it climbing into danger. Null until a
+  // reading arrives, so a session resumed nearly full does not count as a climb.
+  let lastContext: number | null = null
   // Next kin in the rotation, wrapped to the currently visible family on admission.
   let damageTarget = 0
   // Rendering and expiry share the same endpoint and grounded rejoin rule.
@@ -219,6 +231,16 @@ export const register = (on: Parameters<Register>[0], options: Parameters<Regist
     return { isNew: true, variant }
   }
 
+  // The context window becoming nearly full sets the onigiri slimes running.
+  const escapeOnClimb = (percent: number | null): boolean => {
+    const isClimb = lastContext !== null && fullnessRole(lastContext) !== 'danger' && percent !== null && fullnessRole(percent) === 'danger'
+    lastContext = percent
+    if (!isClimb || !stage) return false
+    const incoming: Moment = { kind: 'onigiri', startTick: tick }
+    moment = nextMoment(theme, currentMoment(), incoming, stage.slimes)
+    return moment === incoming
+  }
+
   const battle = (fixed: BattlePick = {}): BattleResult => {
     if (!theme.accepts('battle', theme.maxRoom)) return { kind: 'no-hero' }
     if (!stage) return { kind: 'no-room' }
@@ -235,6 +257,8 @@ export const register = (on: Parameters<Register>[0], options: Parameters<Regist
     encounterPending = true
     lastDamageTick = -Infinity
     damageTarget = 0
+    lastContext = null
+    theme = theme.forSession(random)
     // Discard the previous session: session.start never fires on /clear,
     // so neither this reset nor the pending encounter can replay there.
     moment = null
@@ -347,6 +371,7 @@ export const register = (on: Parameters<Register>[0], options: Parameters<Regist
   on('session.measure', async ($, e, next) => {
     const model = await $.session.model()
     await update($, usage, () => toUsage(model, e))
+    if (escapeOnClimb(e.context.percent ?? null)) void repaint(theme, $, stage, tick, moment, rest).then(unseat)
     return next(e)
   })
 
@@ -366,11 +391,12 @@ export const register = (on: Parameters<Register>[0], options: Parameters<Regist
     return next(e)
   })
 
-  // Compaction, manual or automatic, levels up a seated family unless the King reigns.
+  // Compaction levels up a seated family unless the King reigns; the masters
+  // stage tells a manual one from an automatic one.
   // A compaction during a level-up is ignored (equal priority), not restarted.
   on('classic.PostCompact', async ($, e, next) => {
     if (stage) {
-      const incoming: Moment = { kind: 'level-up', startTick: tick }
+      const incoming: Moment = { kind: 'level-up', startTick: tick, trigger: e.trigger }
       moment = nextMoment(theme, currentMoment(), incoming, stage.slimes)
       if (moment === incoming) void repaint(theme, $, stage, tick, moment, rest).then(unseat)
     }
@@ -426,10 +452,12 @@ export const register = (on: Parameters<Register>[0], options: Parameters<Regist
     const t = (await read($, tally)) ?? EMPTY
     const { Box, Text } = $.ui.resolve(e)
 
-    // Branch: big glyphs when there is room, else a chunky chip.
-    const fit = git && e.props.maxRows >= Math.max(FULL_ROWS, theme.rows + METER_ROWS) ? fitBranch(theme, git.name, git.isDirty, e.props.bodyColumns) : null
+    // Branch: a chip beside the token flow, or big glyphs when asked for and there is room.
+    const hasRows = e.props.maxRows >= Math.max(FULL_ROWS, theme.rows + METER_ROWS)
+    const fit = git && hasTitle && hasRows ? fitBranch(theme, git.name, git.isDirty, e.props.bodyColumns) : null
     const glyphs = fit === null ? null : pixelText(fit.name)
-    const slimes = fit && theme.columns(fit.slimes) > 0 ? fit.slimes : 0
+    const room = fit ? fit.slimes : git && !hasTitle && hasRows ? fitStage(theme, e.props.bodyColumns) : 0
+    const slimes = theme.columns(room) > 0 ? room : 0
     // The terminal paints them in full color and can make them hop; elsewhere they rest.
     const Raster = e.surface === 'terminal' && slimes > 0 ? $.ui.resolve(e).Raster : null
     if (Raster && encounterPending) {
@@ -440,7 +468,7 @@ export const register = (on: Parameters<Register>[0], options: Parameters<Regist
     stage = Raster ? { requestId: e.requestId, slimes, cells } : null
     const still = Raster === null && slimes > 0 ? theme.text(slimes) : null
     // The title block is centred against a taller stage.
-    const branchRows = Math.max(TITLE_ROWS, slimes > 0 ? theme.rows : 0)
+    const branchRows = Math.max(glyphs ? TITLE_ROWS : 0, slimes > 0 ? theme.rows : 0)
     const titleTop = Math.floor((branchRows - TITLE_ROWS) / 2)
     const dirty = pixelText('*')
     const chip =
@@ -551,20 +579,22 @@ export const register = (on: Parameters<Register>[0], options: Parameters<Regist
 
     return (
       <Box flexDirection="column">
-        {glyphs && git ? (
+        {git && branchRows > 0 ? (
           <Box key="branch">
             <Box flexDirection="column">
               {Array.from({ length: branchRows }, (_, row) => {
                 const titleRow = row - titleTop
                 return (
                   <Box key={`row-${row}`}>
-                    <Text color={SPRITE_COLOR}>{paddedRow(SPRITE, titleRow, BRANCH_SPRITE[0]!.length)}</Text>
-                    <Text>{GAP}</Text>
-                    <Text color={ROW_COLORS[titleRow]} bold>
-                      {paddedRow(glyphs, titleRow, glyphs[0]!.length)}
-                    </Text>
-                    {git.isDirty ? <Text color={DIRTY_COLOR}>{GAP + paddedRow(dirty, titleRow, pixelWidth(1))}</Text> : null}
-                    {still ? <Text>{GAP}</Text> : null}
+                    {glyphs ? <Text color={SPRITE_COLOR}>{paddedRow(SPRITE, titleRow, BRANCH_SPRITE[0]!.length)}</Text> : null}
+                    {glyphs ? <Text>{GAP}</Text> : null}
+                    {glyphs ? (
+                      <Text color={ROW_COLORS[titleRow]} bold>
+                        {paddedRow(glyphs, titleRow, glyphs[0]!.length)}
+                      </Text>
+                    ) : null}
+                    {glyphs && git.isDirty ? <Text color={DIRTY_COLOR}>{GAP + paddedRow(dirty, titleRow, pixelWidth(1))}</Text> : null}
+                    {glyphs && still ? <Text>{GAP}</Text> : null}
                     {still?.[row]?.map((s, i) => (
                       <Text key={`slime-${i}`} color={s.color}>
                         {s.text}
@@ -574,7 +604,7 @@ export const register = (on: Parameters<Register>[0], options: Parameters<Regist
                 )
               })}
             </Box>
-            {Raster ? <Text>{GAP}</Text> : null}
+            {glyphs && Raster ? <Text>{GAP}</Text> : null}
             {Raster ? (
               <Raster key={SLIMES_KEY} columns={theme.columns(slimes)} rows={theme.rows} cells={cells} />
             ) : null}
@@ -582,13 +612,15 @@ export const register = (on: Parameters<Register>[0], options: Parameters<Regist
         ) : null}
         {meterRow ? (
           <Box key="meter" flexWrap="wrap">
-            {chip}
             {meterRow}
           </Box>
-        ) : (
-          <Box key="chip-only">{chip}</Box>
-        )}
-        {flowRow ? <Box key="flow">{flowRow}</Box> : null}
+        ) : null}
+        {chip || flowRow ? (
+          <Box key="flow" flexWrap="wrap">
+            {chip}
+            {flowRow}
+          </Box>
+        ) : null}
       </Box>
     )
   })

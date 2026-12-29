@@ -139,6 +139,8 @@ function slimePixels(cells: string, rows = SLIME_ROWS) {
   )
 }
 
+// The tests that try every start tick outlast the default 5 s on a slow machine.
+const EXHAUSTIVE_MS = 60_000
 const SPRITE_ROW = '█   █'
 // The stage beside the title, with the meter below it.
 const FULL_ROWS = SLIME_ROWS + METER_ROWS
@@ -271,7 +273,7 @@ function mount($: Parameters<TestBody>[0], surface: 'terminal' | 'desktop', maxR
   })
 }
 
-test('draws the branch in pixel glyphs above the neon meter', async ($, on) => {
+test('draws the branch in pixel glyphs above the neon meter', { options: { branchTitle: true } }, async ($, on) => {
   answers(on, { name: 'main', porcelain: ' M src/app.rs\n', isRepo: true })
   await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
 
@@ -296,7 +298,7 @@ test('draws the branch in pixel glyphs above the neon meter', async ($, on) => {
 
 for (const [theme, rows] of [['slimes', SLIME_ROWS], ['quest', QUEST_ROWS]] as const) {
   for (const surface of ['terminal', 'desktop'] as const) {
-    test(`centres the branch title beside the ${theme} stage on ${surface}`, { options: { stage: theme } }, async ($, on) => {
+    test(`centres the branch title beside the ${theme} stage on ${surface}`, { options: { stage: theme, branchTitle: true } }, async ($, on) => {
       mock.clock(on)
       answers(on, { name: 'main', porcelain: ' M app.ts\n', isRepo: true })
       await $.session.start({ cwd: '/repo', surface, isInteractive: true })
@@ -326,7 +328,7 @@ for (const [theme, rows] of [['slimes', SLIME_ROWS], ['quest', QUEST_ROWS]] as c
 const mainTitleColumns = BRANCH_SPRITE[0]!.length + GAP.length + pixelWidth('main'.length) + GAP.length
 const fiveKinColumns = mainTitleColumns + slimeColumns(FAMILY.length)
 for (const [columns, count] of [[fiveKinColumns - 3, FAMILY.length - 1], [fiveKinColumns - 1, FAMILY.length - 1], [fiveKinColumns, FAMILY.length]] as const) {
-  test(`a clean main branch fits ${count} kin at ${columns} columns`, async ($, on) => {
+  test(`a clean main branch fits ${count} kin at ${columns} columns`, { options: { branchTitle: true } }, async ($, on) => {
     mock.clock(on)
     answers(on, { name: 'main', porcelain: '', isRepo: true })
     await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
@@ -373,7 +375,52 @@ test('reads token flow from the transcript the classic hooks name', async ($, on
   await ui.unmount()
 })
 
-test('shrinks the branch to a chip when the band is narrow or short', async ($, on) => {
+test('by default the branch is a chip below the meter and the stage starts at the left edge', async ($, on) => {
+  mock.clock(on)
+  answers(on, { name: 'feat/masters-stage', porcelain: ' M a.ts\n', isRepo: true })
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  for (const surface of ['terminal', 'desktop'] as const) {
+    const ui = await mount($, surface, FULL_ROWS, 120)
+    type Node = string | { type?: string; key?: string; props?: Record<string, unknown>; children?: Node[] }
+    const text = (node: Node): string => typeof node === 'string' ? node : (node.children ?? []).map(text).join('')
+    const drawn = await ui.drawn() as Exclude<Node, string>
+    const rows = drawn.children as Exclude<Node, string>[]
+    expect(rows.length).toBe(3)
+    expect(text(rows[1]!)).toMatch(/^ Opus 5\.5 /)
+    expect(text(rows[2]!)).toMatch(/^ ▶ FEAT\/MASTERS-STAGE  !  /)
+    // Only the stage is left on the band's first row, with nothing before it.
+    const [first] = slimeText(FAMILY.length)
+    if (surface === 'desktop') expect(text(rows[0]!).startsWith(first!.map(span => span.text).join(''))).toBe(true)
+    else expect(text(rows[0]!)).toBe('')
+    await ui.unmount()
+  }
+})
+
+for (const [columns, count] of [[slimeColumns(FAMILY.length), FAMILY.length], [slimeColumns(FAMILY.length) - 1, FAMILY.length - 1], [slimeColumns(1), 1]] as const) {
+  test(`without the pixel title ${columns} columns seat ${count} kin whatever the branch is called`, async ($, on) => {
+    mock.clock(on)
+    answers(on, { name: 'feature/a-very-long-branch-name', porcelain: '', isRepo: true })
+    await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+    const ui = await mount($, 'terminal', FULL_ROWS, columns)
+    expect((await ui.find({ type: 'Raster', key: 'slimes' }))?.props.columns).toBe(slimeColumns(count))
+    expect(await ui.find({ type: 'Text', text: ' ▶ FEATURE/A-VERY-LONG-BRANCH-NAME ' })).toBeDefined()
+    await ui.unmount()
+  })
+}
+
+test('without the pixel title a band too narrow or short for the stage keeps the chip', async ($, on) => {
+  mock.clock(on)
+  answers(on, { name: 'main', porcelain: '', isRepo: true })
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  for (const [rows, columns] of [[FULL_ROWS, slimeColumns(1) - 1], [FULL_ROWS - 1, 120]] as const) {
+    const ui = await mount($, 'terminal', rows, columns)
+    expect(await ui.find({ type: 'Raster', key: 'slimes' })).toBeUndefined()
+    expect(await ui.find({ type: 'Text', text: ' ▶ MAIN ' })).toBeDefined()
+    await ui.unmount()
+  }
+})
+
+test('shrinks the branch to a chip when the band is narrow or short', { options: { branchTitle: true } }, async ($, on) => {
   answers(on, { name: 'feature/x', porcelain: '', isRepo: true })
   await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
 
@@ -395,7 +442,7 @@ test('shows only the meter outside a git repo', async ($, on) => {
   await ui.unmount()
 })
 
-test('picks up a branch switched outside Claude Code on the next poll', async ($, on) => {
+test('picks up a branch switched outside Claude Code on the next poll', { options: { branchTitle: true } }, async ($, on) => {
   const clock = mock.clock(on)
   const git = { name: 'main', porcelain: '', isRepo: true }
   answers(on, git)
@@ -514,7 +561,7 @@ describe('slime family', () => {
     expect(new Set(blinkTicks).size).toBe(FAMILY.length)
   })
 
-  test('the King holds each kin at rest until its next grounded hop start', () => {
+  test('the King holds each kin at rest until its next grounded hop start', { timeoutMs: EXHAUSTIVE_MS }, () => {
     const silhouette = (pixels: (number | null)[][]) => pixels.map(row => row.map(p => p !== null))
     for (const count of [2, 3, 4, 5]) {
       const standing = stage(count, null)
@@ -876,7 +923,7 @@ test('session.start resets the damage cooldown and target rotation', { options: 
   await ui.unmount()
 })
 
-test('the next damage target stays in range after the terminal seats fewer kin', { options: { slimesIdle: false } }, async ($, on) => {
+test('the next damage target stays in range after the terminal seats fewer kin', { options: { slimesIdle: false, branchTitle: true } }, async ($, on) => {
   const clock = mock.clock(on)
   const blits: string[] = []
   on('ui.blit', async (_$, e) => {
@@ -1262,7 +1309,7 @@ test('with breath off the slimes sit still, and the King Slime still plays', { o
   await ui.unmount()
 })
 
-test('slimes give up their room before the branch name does', async ($, on) => {
+test('slimes give up their room before the branch name does', { options: { branchTitle: true } }, async ($, on) => {
   answers(on, { name: 'feature/slimes', porcelain: '', isRepo: true })
   await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
   const columns = BRANCH_SPRITE[0]!.length + 2 + pixelWidth('feature/slimes'.length)
@@ -1378,7 +1425,7 @@ describe('slime moments', () => {
     }
   })
 
-  test('damage expires after every kin rejoins hopping from rest or a fresh crouch', () => {
+  test('damage expires after every kin rejoins hopping from rest or a fresh crouch', { timeoutMs: EXHAUSTIVE_MS }, () => {
     for (const count of [1, 2, 3, 4]) {
       const standing = slimeCells(count, 0, null, 'still')
       for (let startTick = 0; startTick < HOP_START_WINDOW_TICKS; startTick += 1) {
@@ -1406,7 +1453,7 @@ describe('slime moments', () => {
     }
   })
 
-  test('level-up expires after every kin rejoins hopping from rest or a fresh crouch', () => {
+  test('level-up expires after every kin rejoins hopping from rest or a fresh crouch', { timeoutMs: EXHAUSTIVE_MS }, () => {
     const settleTick = HOP_TICKS - HOP_SETTLE_TICKS
     for (const count of [1, 2, 3, 4]) {
       const standing = slimeCells(count, 0, null, 'still')
@@ -1435,7 +1482,7 @@ describe('slime moments', () => {
     }
   })
 
-  test('each encounter arrival rejoins hopping only from rest or a fresh crouch', () => {
+  test('each encounter arrival rejoins hopping only from rest or a fresh crouch', { timeoutMs: EXHAUSTIVE_MS }, () => {
     const staggerTicks = ENCOUNTER_STAGGER_TICKS
     const arrivalTicks = ENCOUNTER_ARRIVAL_TICKS
     for (const count of [1, 2, 3, 4]) {
@@ -1950,7 +1997,7 @@ test('/slime-king on the quest stage says the hero walks on, with or without roo
   }
 })
 
-test('/slime-king finds no room when the band only fits the branch', async ($, on) => {
+test('/slime-king finds no room when the band only fits the branch', { options: { branchTitle: true } }, async ($, on) => {
   answers(on, { name: 'feature/slimes', porcelain: '', isRepo: true })
   await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
   const ui = await mount($, 'terminal', FULL_ROWS, 30)
@@ -1989,7 +2036,7 @@ test('marks a dirty tree on the chip too', async ($, on) => {
   await ui.unmount()
 })
 
-test('cuts a branch name too long for the band, after the slimes have left', async ($, on) => {
+test('cuts a branch name too long for the band, after the slimes have left', { options: { branchTitle: true } }, async ($, on) => {
   answers(on, { name: 'feature/very-long-name', porcelain: '', isRepo: true })
   await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
   const clipped = 'feat..'
@@ -2041,7 +2088,7 @@ test('a new reading from the engine redraws the meter, reset times and alarm', a
   await ui.unmount()
 })
 
-test('rereads the branch shortly after /clear', async ($, on) => {
+test('rereads the branch shortly after /clear', { options: { branchTitle: true } }, async ($, on) => {
   const clock = mock.clock(on)
   const git = { name: 'main', porcelain: '', isRepo: true }
   answers(on, git)

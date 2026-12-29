@@ -28,10 +28,9 @@ a crown of gold, purple and green. Only the Metal King uses the plated
 sprite with banded metal shading; the blue King takes the blue Kin's palette.
 The replies below name whichever King appears.
 
-A clean `main` heading uses 32 columns, so the 63-column family (five
-11-column kin and four 2-column gaps) fits from 95 columns. The README
-family showcase uses that minimum; at 84 columns four kin fit under the
-branch-first fit rule.
+The family (five 11-column kin and four 2-column gaps) needs 63 columns. The
+branch is a chip below the stage by default (ADR 0017), so its name takes no room.
+With the pixel title on, a clean `main` heading adds 32 columns.
 
 ## Problem Statement
 

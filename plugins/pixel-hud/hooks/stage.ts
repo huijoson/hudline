@@ -8,7 +8,8 @@ export type Rest = 'hop' | 'breathe' | 'still'
 
 export type Moment =
   | { kind: 'king'; startTick: number; variant: KingVariant }
-  | { kind: 'level-up' | 'encounter'; startTick: number }
+  | { kind: 'level-up'; startTick: number; trigger?: 'manual' | 'auto' }
+  | { kind: 'encounter' | 'onigiri'; startTick: number }
   | { kind: 'damage'; startTick: number; target: number }
   | { kind: 'battle'; startTick: number; monster: Monster; skill: Skill }
 
@@ -16,6 +17,8 @@ export type Moment =
 // columns(room) turns it into columns; 0 columns means the stage is not drawn.
 export interface Stage {
   rows: number
+  // The stage one session plays on; a theme with a cast draws it here.
+  forSession: (random: () => number) => Stage
   taskMoment: (tick: number, random: () => number) => Extract<Moment, { kind: 'battle' }> | null
   maxRoom: number
   rest: (idle: boolean, hop: boolean) => Rest
